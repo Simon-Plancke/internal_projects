@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Who Is Who — Quiz</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #222; }
+
+    /* NAV */
+    nav {
+      background: #1a1a2e;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 56px;
+    }
+    .nav-logo { color: #fff; font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+    .nav-logo span { color: #e05c5c; }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-links a {
+      color: #ccc; text-decoration: none; padding: 6px 14px;
+      border-radius: 6px; font-size: 14px;
+    }
+    .nav-links a.active { background: #2d2d4e; color: #fff; }
+    .nav-user { display: flex; align-items: center; gap: 10px; }
+    .nav-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #e05c5c, #c0392b);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 13px;
+    }
+    .nav-name { color: #ccc; font-size: 13px; }
+
+    /* PAGE HEADER */
+    .page-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #3a1c3a 100%);
+      padding: 32px 32px 28px; text-align: center;
+    }
+    .page-header h1 { color: #fff; font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+    .page-header p { color: #aab; font-size: 14px; }
+
+    /* MODE SELECTOR */
+    .mode-selector {
+      max-width: 860px; margin: 32px auto 0; padding: 0 24px;
+    }
+    .mode-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px;
+    }
+    .mode-card {
+      background: #fff; border-radius: 16px; padding: 24px 20px; text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07); cursor: pointer;
+      border: 2.5px solid transparent; transition: border-color .15s, box-shadow .15s;
+    }
+    .mode-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+    .mode-card.selected { border-color: #e05c5c; }
+    .mode-emoji { font-size: 40px; margin-bottom: 12px; }
+    .mode-title { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 5px; }
+    .mode-desc { font-size: 13px; color: #888; line-height: 1.5; }
+    .mode-badge {
+      display: inline-block; margin-top: 10px; font-size: 11px;
+      background: #fff3f3; color: #e05c5c; border: 1px solid #f5c6c6;
+      border-radius: 20px; padding: 3px 10px; font-weight: 600;
+    }
+    .mode-badge.new { background: #f0fff4; color: #27ae60; border-color: #a9dfbf; }
+
+    /* DIVIDER */
+    .divider {
+      max-width: 860px; margin: 0 auto 28px; padding: 0 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .divider-line { flex: 1; height: 1px; background: #e8eaf0; }
+    .divider-text { font-size: 13px; color: #aaa; white-space: nowrap; }
+
+    /* QUIZ GAME AREA */
+    .game-area {
+      max-width: 860px; margin: 0 auto 32px; padding: 0 24px;
+    }
+
+    /* PROGRESS BAR */
+    .quiz-progress {
+      background: #fff; border-radius: 12px; padding: 14px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .progress-label { font-size: 13px; color: #888; white-space: nowrap; }
+    .progress-track { flex: 1; height: 8px; background: #f0f2f7; border-radius: 10px; overflow: hidden; }
+    .progress-done { height: 100%; background: linear-gradient(90deg, #e05c5c, #f39c12); border-radius: 10px; width: 30%; }
+    .score-chip {
+      background: #fff3f3; color: #e05c5c; border: 1px solid #f5c6c6;
+      border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .timer-chip {
+      background: #f0f7ff; color: #2980b9; border: 1px solid #b3d4f0;
+      border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* QUESTION CARD */
+    .question-card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07); overflow: hidden; margin-bottom: 20px;
+    }
+    .question-header {
+      background: linear-gradient(135deg, #1a1a2e, #2d2d4e);
+      padding: 20px 28px;
+    }
+    .question-number { font-size: 12px; color: #aab; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+    .question-text { font-size: 20px; font-weight: 700; color: #fff; }
+
+    /* NAME → PHOTO MODE */
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 24px;
+    }
+    .photo-option {
+      border-radius: 14px; overflow: hidden; cursor: pointer;
+      border: 3px solid transparent; transition: border-color .15s, transform .15s;
+      position: relative;
+    }
+    .photo-option:hover { transform: translateY(-3px); border-color: #aab; }
+    .photo-option.correct { border-color: #27ae60; }
+    .photo-option.wrong { border-color: #e05c5c; }
+    .photo-avatar {
+      width: 100%; aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 42px; font-weight: 800; color: #fff;
+    }
+    .photo-name-label {
+      padding: 8px 10px; background: #f8f9fb; font-size: 13px;
+      font-weight: 600; text-align: center; color: #1a1a2e;
+    }
+    .photo-option.correct .photo-name-label { background: #f0fff4; color: #27ae60; }
+    .photo-option.wrong .photo-name-label { background: #fff3f3; color: #e05c5c; }
+    .correct-tick {
+      position: absolute; top: 8px; right: 8px;
+      background: #27ae60; color: #fff; border-radius: 50%;
+      width: 24px; height: 24px; display: flex; align-items: center;
+      justify-content: center; font-size: 13px; font-weight: 700;
+    }
+    .wrong-cross {
+      position: absolute; top: 8px; right: 8px;
+      background: #e05c5c; color: #fff; border-radius: 50%;
+      width: 24px; height: 24px; display: flex; align-items: center;
+      justify-content: center; font-size: 14px; font-weight: 700;
+    }
+
+    /* RESULT FEEDBACK */
+    .result-banner {
+      margin: 0 24px 20px; padding: 14px 20px; border-radius: 10px;
+      display: flex; align-items: center; gap: 12px;
+      background: #f0fff4; border: 1px solid #a9dfbf;
+    }
+    .result-banner.wrong { background: #fff3f3; border-color: #f5c6c6; }
+    .result-icon { font-size: 22px; }
+    .result-text { font-size: 14px; color: #1a1a2e; }
+    .result-text strong { color: #27ae60; }
+    .result-banner.wrong .result-text strong { color: #e05c5c; }
+
+    /* NEXT BUTTON */
+    .card-footer {
+      padding: 16px 24px; border-top: 1px solid #f0f2f7;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn-skip {
+      background: #fff; color: #888; border: 1.5px solid #e8eaf0;
+      border-radius: 8px; padding: 9px 18px; font-size: 14px; cursor: pointer;
+    }
+    .btn-next {
+      background: #e05c5c; color: #fff; border: none;
+      border-radius: 8px; padding: 10px 28px; font-size: 14px;
+      font-weight: 700; cursor: pointer;
+    }
+    .btn-next:hover { background: #c0392b; }
+
+    /* LEADERBOARD */
+    .leaderboard {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 20px 24px;
+      margin-bottom: 32px;
+    }
+    .leaderboard h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: #1a1a2e; }
+    .lb-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 0; border-bottom: 1px solid #f0f2f7;
+    }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-rank { font-size: 16px; font-weight: 800; width: 28px; text-align: center; color: #aaa; }
+    .lb-rank.gold { color: #f39c12; }
+    .lb-rank.silver { color: #95a5a6; }
+    .lb-rank.bronze { color: #ca6f1e; }
+    .lb-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .lb-name { flex: 1; font-size: 14px; font-weight: 600; color: #1a1a2e; }
+    .lb-score { font-size: 14px; font-weight: 700; color: #e05c5c; }
+    .lb-me { background: #fff8f8; border-radius: 8px; padding: 10px 8px; border: 1px solid #f5c6c6; }
+
+    footer {
+      text-align: center; color: #bbb; font-size: 12px;
+      padding: 24px; border-top: 1px solid #e8eaf0; background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Who<span>Is</span>Who</div>
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">Search</a>
+    <a href="#">New Joiners</a>
+    <a href="#" class="active">Quiz</a>
+  </div>
+  <div class="nav-user">
+    <div class="nav-avatar">SP</div>
+    <span class="nav-name">Simon Plancke</span>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <h1>🧠 Colleague Quiz</h1>
+  <p>Test how well you know the people at Keyrus Belgium</p>
+</div>
+
+<!-- MODE SELECTOR -->
+<div class="mode-selector">
+  <div class="mode-grid">
+    <div class="mode-card selected">
+      <div class="mode-emoji">🤳</div>
+      <div class="mode-title">Name the Face</div>
+      <div class="mode-desc">A photo appears — pick the matching name from four options.</div>
+      <span class="mode-badge">Playing now</span>
+    </div>
+    <div class="mode-card">
+      <div class="mode-emoji">✅</div>
+      <div class="mode-title">True or False</div>
+      <div class="mode-desc">"This person's hobby is scuba diving." True or false?</div>
+      <span class="mode-badge new">New</span>
+    </div>
+    <div class="mode-card">
+      <div class="mode-emoji">🐾</div>
+      <div class="mode-title">Pet Match</div>
+      <div class="mode-desc">Match each pet photo to its Keyrus owner.</div>
+      <span class="mode-badge new">New</span>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-text">Round in progress · Name the Face</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- GAME AREA -->
+<div class="game-area">
+
+  <!-- PROGRESS -->
+  <div class="quiz-progress">
+    <span class="progress-label">Question 3 of 10</span>
+    <div class="progress-track"><div class="progress-done"></div></div>
+    <span class="score-chip">⭐ 2 / 2 correct</span>
+    <span class="timer-chip">⏱ 0:18</span>
+  </div>
+
+  <!-- QUESTION CARD -->
+  <div class="question-card">
+    <div class="question-header">
+      <div class="question-number">Question 3</div>
+      <div class="question-text">Which of these is <strong>Laura Vanderberg</strong>?</div>
+    </div>
+
+    <!-- PHOTO OPTIONS -->
+    <div class="photo-grid">
+      <div class="photo-option wrong">
+        <div class="photo-avatar" style="background: linear-gradient(135deg,#2980b9,#1a5276)">TN</div>
+        <div class="photo-name-label">Thomas Nijs</div>
+        <div class="wrong-cross">✕</div>
+      </div>
+      <div class="photo-option correct">
+        <div class="photo-avatar" style="background: linear-gradient(135deg,#e05c5c,#c0392b)">LV</div>
+        <div class="photo-name-label">Laura Vanderberg</div>
+        <div class="correct-tick">✓</div>
+      </div>
+      <div class="photo-option">
+        <div class="photo-avatar" style="background: linear-gradient(135deg,#27ae60,#1e8449)">EW</div>
+        <div class="photo-name-label">Emma Willems</div>
+      </div>
+      <div class="photo-option">
+        <div class="photo-avatar" style="background: linear-gradient(135deg,#8e44ad,#6c3483)">KV</div>
+        <div class="photo-name-label">Kevin Van Dyck</div>
+      </div>
+    </div>
+
+    <!-- RESULT FEEDBACK -->
+    <div class="result-banner wrong">
+      <span class="result-icon">😬</span>
+      <span class="result-text">You picked Thomas Nijs. The correct answer was <strong>Laura Vanderberg</strong> (Data Engineer, joined Jun 17).</span>
+    </div>
+
+    <div class="card-footer">
+      <button class="btn-skip">Skip round</button>
+      <button class="btn-next">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="leaderboard">
+    <h3>🏆 Today's Leaderboard</h3>
+    <div class="lb-row">
+      <span class="lb-rank gold">1</span>
+      <div class="lb-avatar" style="background: linear-gradient(135deg,#f39c12,#d68910)">JD</div>
+      <span class="lb-name">Julie Desmet</span>
+      <span class="lb-score">9 / 10</span>
+    </div>
+    <div class="lb-row">
+      <span class="lb-rank silver">2</span>
+      <div class="lb-avatar" style="background: linear-gradient(135deg,#2980b9,#1a5276)">AM</div>
+      <span class="lb-name">Ahmed Mansouri</span>
+      <span class="lb-score">8 / 10</span>
+    </div>
+    <div class="lb-row">
+      <span class="lb-rank bronze">3</span>
+      <div class="lb-avatar" style="background: linear-gradient(135deg,#27ae60,#1e8449)">CL</div>
+      <span class="lb-name">Charlotte Leclercq</span>
+      <span class="lb-score">7 / 10</span>
+    </div>
+    <div class="lb-row lb-me">
+      <span class="lb-rank">—</span>
+      <div class="lb-avatar" style="background: linear-gradient(135deg,#e05c5c,#c0392b)">SP</div>
+      <span class="lb-name">Simon Plancke <span style="color:#aaa; font-weight:400; font-size:12px;">(you)</span></span>
+      <span class="lb-score">2 / 3 so far</span>
+    </div>
+  </div>
+
+</div><!-- /game-area -->
+
+<footer>Who Is Who · Keyrus Belgium · Internal tool · Not for external distribution</footer>
+
+</body>
+</html>
